@@ -1,0 +1,21 @@
+# Rust
+/bridge/target/
+/bridge/prebuilt/
+**/*.rs.bk
+
+# Android / Gradle
+/android/.gradle/
+/android/build/
+/android/app/build/
+/android/app/src/main/jniLibs/arm64-v8a/libagy.so
+/android/local.properties
+/android/.idea/
+*.iml
+*.keystore
+*.jks
+*.apk
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.log

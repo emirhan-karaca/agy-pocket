@@ -1,0 +1,14 @@
+[Unit]
+Description=AgyPocket Antigravity ACP WebSocket Bridge (Android AVF)
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/agy-bridge serve
+Restart=always
+RestartSec=2
+Environment=RUST_LOG=info
+Environment=PATH=%h/.local/bin:%h/.cargo/bin:/usr/local/bin:/usr/bin:/bin
+
+[Install]
+WantedBy=default.target

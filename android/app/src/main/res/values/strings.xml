@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AgyPocket</string>
+    <string name="channel_service_name">Antigravity Bağlantısı</string>
+    <string name="channel_service_desc">AVF Debian VM üzerindeki agy-bridge bağlantısını arka planda aktif tutar.</string>
+    <string name="channel_permission_name">Ajan İzin Onayları</string>
+    <string name="channel_permission_desc">Antigravity ajanının komut veya dosya onayı istediği anlarda bildirim gönderir.</string>
+</resources>

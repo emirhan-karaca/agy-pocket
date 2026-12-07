@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Least-privilege URI sharing: only staged APKs under cacheDir/apks/ are exposed -->
+    <cache-path name="apk_cache" path="apks/" />
+</paths>
