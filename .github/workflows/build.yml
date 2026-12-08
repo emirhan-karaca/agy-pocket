@@ -51,7 +51,7 @@ jobs:
         run: cargo build --release --target aarch64-unknown-linux-gnu
 
       - name: Upload ARM64 bridge binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agy-bridge-linux-arm64
           path: bridge/target/aarch64-unknown-linux-gnu/release/agy-bridge
@@ -111,7 +111,7 @@ jobs:
             | xargs -0 sha256sum > app/build/outputs/checksums/SHA256SUMS
 
       - name: Upload APK artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: agypocket-apks
           path: |
