@@ -13,7 +13,7 @@ dependencies = [
  "futures-util",
  "hex",
  "qrcode",
- "rand 0.9.5",
+ "rand 0.10.4",
  "reqwest",
  "serde",
  "serde_json",
