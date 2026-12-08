@@ -76,7 +76,7 @@ jobs:
           mv bridge/prebuilt/agy-bridge bridge/prebuilt/agy-bridge-arm64
           chmod +x bridge/prebuilt/agy-bridge-arm64
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
