@@ -22,7 +22,6 @@ data class AppPermissionSnapshot(
     val notificationsGranted: Boolean,
     val microphoneGranted: Boolean,
     val cameraGranted: Boolean,
-    val mediaGranted: Boolean,
     val missingRuntimePermissions: List<String>
 ) {
     val allGranted: Boolean
@@ -31,8 +30,7 @@ data class AppPermissionSnapshot(
             installPackagesGranted &&
             notificationsGranted &&
             microphoneGranted &&
-            cameraGranted &&
-            mediaGranted
+            cameraGranted
 
     val grantedCount: Int
         get() = listOf(
@@ -41,11 +39,10 @@ data class AppPermissionSnapshot(
             installPackagesGranted,
             notificationsGranted,
             microphoneGranted,
-            cameraGranted,
-            mediaGranted
+            cameraGranted
         ).count { it }
 
-    val totalCount: Int = 7
+    val totalCount: Int = 6
 }
 
 object AppPermissionsHelper {
@@ -63,13 +60,6 @@ object AppPermissionsHelper {
         }
         val microphone = isGranted(context, Manifest.permission.RECORD_AUDIO)
         val camera = isGranted(context, Manifest.permission.CAMERA)
-        val media = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            isGranted(context, Manifest.permission.READ_MEDIA_IMAGES) &&
-                isGranted(context, Manifest.permission.READ_MEDIA_VIDEO) &&
-                isGranted(context, Manifest.permission.READ_MEDIA_AUDIO)
-        } else {
-            isGranted(context, Manifest.permission.READ_EXTERNAL_STORAGE)
-        }
 
         val missing = buildList {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notifications) {
@@ -77,23 +67,11 @@ object AppPermissionsHelper {
             }
             if (!microphone) add(Manifest.permission.RECORD_AUDIO)
             if (!camera) add(Manifest.permission.CAMERA)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (!isGranted(context, Manifest.permission.READ_MEDIA_IMAGES)) {
-                    add(Manifest.permission.READ_MEDIA_IMAGES)
-                }
-                if (!isGranted(context, Manifest.permission.READ_MEDIA_VIDEO)) {
-                    add(Manifest.permission.READ_MEDIA_VIDEO)
-                }
-                if (!isGranted(context, Manifest.permission.READ_MEDIA_AUDIO)) {
-                    add(Manifest.permission.READ_MEDIA_AUDIO)
-                }
-            } else {
+            if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q) {
                 if (!isGranted(context, Manifest.permission.READ_EXTERNAL_STORAGE)) {
                     add(Manifest.permission.READ_EXTERNAL_STORAGE)
                 }
-                if (Build.VERSION.SDK_INT == Build.VERSION_CODES.Q &&
-                    !isGranted(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                ) {
+                if (!isGranted(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)) {
                     add(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                 }
             }
@@ -106,7 +84,6 @@ object AppPermissionsHelper {
             notificationsGranted = notifications,
             microphoneGranted = microphone,
             cameraGranted = camera,
-            mediaGranted = media,
             missingRuntimePermissions = missing
         )
     }

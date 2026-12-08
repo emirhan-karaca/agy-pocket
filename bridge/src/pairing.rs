@@ -62,9 +62,8 @@ impl PairingCodeStore {
         };
 
         if let Some(parent) = self.pair_file_path.parent() {
-            fs::create_dir_all(parent).with_context(|| {
-                format!("Failed to create pairing dir {}", parent.display())
-            })?;
+            fs::create_dir_all(parent)
+                .with_context(|| format!("Failed to create pairing dir {}", parent.display()))?;
         }
         let json = serde_json::to_string_pretty(&record)?;
         write_private_file(&self.pair_file_path, json.as_bytes()).with_context(|| {
@@ -92,7 +91,10 @@ impl PairingCodeStore {
     }
 
     pub fn claim(&self, submitted_raw: &str) -> std::result::Result<(), ClaimError> {
-        let normalized: String = submitted_raw.chars().filter(|c| c.is_ascii_digit()).collect();
+        let normalized: String = submitted_raw
+            .chars()
+            .filter(|c| c.is_ascii_digit())
+            .collect();
         if normalized.len() != 6 {
             return Err(ClaimError::InvalidCode);
         }
@@ -190,7 +192,11 @@ mod tests {
 
         // Fresh code locks out on 5th failed attempt
         let rec2 = store.generate_and_persist().unwrap();
-        let wrong = if rec2.code == "111111" { "222222" } else { "111111" };
+        let wrong = if rec2.code == "111111" {
+            "222222"
+        } else {
+            "111111"
+        };
         for _ in 0..4 {
             assert_eq!(store.claim(wrong), Err(ClaimError::InvalidCode));
         }

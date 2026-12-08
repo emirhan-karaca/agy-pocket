@@ -392,20 +392,6 @@ fun SettingsScreen(
                             }
                         }
                     )
-                    HorizontalDivider(thickness = 0.5.dp, color = ClaudeBorder)
-                    PermissionStatusRow(
-                        title = "Medya dosyaları erişimi",
-                        subtitle = "Ekran görüntüsü ve medya dosyalarını analiz etmek için",
-                        granted = permSnapshot.mediaGranted,
-                        actionLabel = "İzin ver",
-                        onAction = {
-                            if (permSnapshot.missingRuntimePermissions.isNotEmpty()) {
-                                runtimePermissionsLauncher.launch(permSnapshot.missingRuntimePermissions.toTypedArray())
-                            } else {
-                                AppPermissionsHelper.openAppDetailsSettings(context)
-                            }
-                        }
-                    )
 
                     if (!permissionNotice.isNullOrBlank()) {
                         Text(

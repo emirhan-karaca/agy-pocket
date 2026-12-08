@@ -277,9 +277,9 @@ async fn cli_config_handler(
         }
     }
 
-    match serde_json::to_string_pretty(&doc).and_then(|s| {
-        std::fs::write(&settings_path, s).map_err(serde_json::Error::io)
-    }) {
+    match serde_json::to_string_pretty(&doc)
+        .and_then(|s| std::fs::write(&settings_path, s).map_err(serde_json::Error::io))
+    {
         Ok(()) => Json(json!({
             "status": "ok",
             "path": settings_path.to_string_lossy()
@@ -468,7 +468,11 @@ async fn file_download_handler(
                 .into_response()
         }
         Ok(Err(e)) => {
-            return (StatusCode::BAD_REQUEST, Json(json!({ "error": e.to_string() }))).into_response()
+            return (
+                StatusCode::BAD_REQUEST,
+                Json(json!({ "error": e.to_string() })),
+            )
+                .into_response()
         }
         Err(e) => {
             return (
@@ -583,8 +587,7 @@ fn detect_android_sdk_home() -> Option<String> {
             }
         }
     }
-    let home = dirs::home_dir()
-        .or_else(|| std::env::var_os("HOME").map(PathBuf::from))?;
+    let home = dirs::home_dir().or_else(|| std::env::var_os("HOME").map(PathBuf::from))?;
     for candidate in [home.join("android-sdk"), home.join("Android").join("Sdk")] {
         if candidate.is_dir() {
             return Some(candidate.to_string_lossy().to_string());
@@ -685,7 +688,9 @@ async fn adb_pair_handler(
     let addr = format!("{}:{}", host, body.port);
     let res = tokio::time::timeout(
         Duration::from_secs(15),
-        Command::new("adb").args(["pair", &addr, &clean_code]).output(),
+        Command::new("adb")
+            .args(["pair", &addr, &clean_code])
+            .output(),
     )
     .await;
 
@@ -810,7 +815,9 @@ async fn adb_screenshot_handler(
     if q.live.unwrap_or(false) {
         let res = tokio::time::timeout(
             Duration::from_secs(10),
-            Command::new("adb").args(["exec-out", "screencap", "-p"]).output(),
+            Command::new("adb")
+                .args(["exec-out", "screencap", "-p"])
+                .output(),
         )
         .await;
         match res {
@@ -885,13 +892,17 @@ async fn git_status_handler(
         return (code, Json(json!({ "error": msg }))).into_response();
     }
 
-    let ws_dir = match workspace::resolve_workspace(
-        &state.config.workspace_root,
-        q.workspace.as_deref(),
-    ) {
-        Ok(d) => d,
-        Err(e) => return (StatusCode::BAD_REQUEST, Json(json!({ "error": e.to_string() }))).into_response(),
-    };
+    let ws_dir =
+        match workspace::resolve_workspace(&state.config.workspace_root, q.workspace.as_deref()) {
+            Ok(d) => d,
+            Err(e) => {
+                return (
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({ "error": e.to_string() })),
+                )
+                    .into_response()
+            }
+        };
 
     match workspace::git_status(&ws_dir).await {
         Ok(st) => Json(st).into_response(),
@@ -912,13 +923,17 @@ async fn git_diff_handler(
         return (code, Json(json!({ "error": msg }))).into_response();
     }
 
-    let ws_dir = match workspace::resolve_workspace(
-        &state.config.workspace_root,
-        q.workspace.as_deref(),
-    ) {
-        Ok(d) => d,
-        Err(e) => return (StatusCode::BAD_REQUEST, Json(json!({ "error": e.to_string() }))).into_response(),
-    };
+    let ws_dir =
+        match workspace::resolve_workspace(&state.config.workspace_root, q.workspace.as_deref()) {
+            Ok(d) => d,
+            Err(e) => {
+                return (
+                    StatusCode::BAD_REQUEST,
+                    Json(json!({ "error": e.to_string() })),
+                )
+                    .into_response()
+            }
+        };
 
     match workspace::git_diff(&ws_dir, q.file.as_deref()).await {
         Ok(diff) => Json(diff).into_response(),

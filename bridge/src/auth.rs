@@ -58,24 +58,42 @@ mod tests {
     #[test]
     fn rejects_origin_header_even_with_valid_token() {
         let mut headers = HeaderMap::new();
-        headers.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer secret123"));
-        headers.insert(header::ORIGIN, HeaderValue::from_static("https://evil.example"));
+        headers.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_static("Bearer secret123"),
+        );
+        headers.insert(
+            header::ORIGIN,
+            HeaderValue::from_static("https://evil.example"),
+        );
 
         let res = validate_request_headers(&headers, "secret123");
-        assert_eq!(res, Err((StatusCode::FORBIDDEN, "Browser Origin headers are forbidden on local bridge")));
+        assert_eq!(
+            res,
+            Err((
+                StatusCode::FORBIDDEN,
+                "Browser Origin headers are forbidden on local bridge"
+            ))
+        );
     }
 
     #[test]
     fn accepts_valid_bearer_without_origin() {
         let mut headers = HeaderMap::new();
-        headers.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer secret123"));
+        headers.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_static("Bearer secret123"),
+        );
         assert!(validate_request_headers(&headers, "secret123").is_ok());
     }
 
     #[test]
     fn rejects_wrong_token() {
         let mut headers = HeaderMap::new();
-        headers.insert(header::AUTHORIZATION, HeaderValue::from_static("Bearer wrong"));
+        headers.insert(
+            header::AUTHORIZATION,
+            HeaderValue::from_static("Bearer wrong"),
+        );
         assert_eq!(
             validate_request_headers(&headers, "secret123"),
             Err((StatusCode::UNAUTHORIZED, "Invalid pairing token"))

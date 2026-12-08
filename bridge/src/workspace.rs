@@ -61,7 +61,10 @@ pub fn resolve_confined(root: &Path, relative: &str) -> Result<PathBuf> {
     let canonical_root = fs::canonicalize(root)
         .with_context(|| format!("Workspace root not accessible: {}", root.display()))?;
 
-    let trimmed = relative.trim().trim_start_matches('/').trim_start_matches('\\');
+    let trimmed = relative
+        .trim()
+        .trim_start_matches('/')
+        .trim_start_matches('\\');
     if trimmed.is_empty() || trimmed == "." {
         return Ok(canonical_root);
     }
@@ -264,7 +267,9 @@ pub async fn git_status(workspace_dir: &Path) -> Result<GitStatusResponse> {
     .await;
 
     let is_git = match probe {
-        Ok(Ok(out)) => out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == "true",
+        Ok(Ok(out)) => {
+            out.status.success() && String::from_utf8_lossy(&out.stdout).trim() == "true"
+        }
         _ => false,
     };
 

@@ -144,7 +144,10 @@ fn print_pairing_banner(cfg: &BridgeConfig, advertised_host: Option<&str>) -> Re
     println!("\n========================================================");
     println!("  AgyPocket Pairing (Android 15/16 AVF Linux Terminal)");
     println!("========================================================\n");
-    println!("  >>>  6-HANELI HIZLI ESLESTIRME KODU:  {}  <<<", formatted_pin);
+    println!(
+        "  >>>  6-HANELI HIZLI ESLESTIRME KODU:  {}  <<<",
+        formatted_pin
+    );
     println!("  (10 dakika gecerli, tek kullanimlik — AgyPocket'a bu 6 rakami yazin)\n");
     println!("{}", qr);
     println!("veya Pairing URI (kopyalayip yapistirin):");

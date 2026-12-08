@@ -360,7 +360,10 @@ async fn run_mock_acp(
                     .and_then(Value::as_str)
                     .unwrap_or(&default_workspace)
                     .to_string();
-                sessions.lock().await.insert(session_id.clone(), cwd.clone());
+                sessions
+                    .lock()
+                    .await
+                    .insert(session_id.clone(), cwd.clone());
 
                 let cur_model = selected_model.lock().await.clone();
                 let cur_effort = selected_effort.lock().await.clone();
@@ -415,7 +418,9 @@ async fn run_mock_acp(
 
                 if config_id == "model" && !value.is_empty() {
                     *selected_model.lock().await = value;
-                } else if (config_id == "thought_level" || config_id == "thinking" || config_id == "effort")
+                } else if (config_id == "thought_level"
+                    || config_id == "thinking"
+                    || config_id == "effort")
                     && !value.is_empty()
                 {
                     *selected_effort.lock().await = value;
@@ -668,8 +673,7 @@ async fn run_mock_acp(
 }
 
 fn mock_config_options(current_model: &str, current_effort: &str) -> Value {
-    let supports_extra =
-        current_model == "gemini-4-neon" || current_model == "gemini-4-hydrogen";
+    let supports_extra = current_model == "gemini-4-neon" || current_model == "gemini-4-hydrogen";
     let mut effort_options = vec![
         json!({ "value": "low", "name": "Low", "description": "Hızlı yanıt, hafif muhakeme" }),
         json!({ "value": "medium", "name": "Medium", "description": "Günlük geliştirme için dengeli" }),

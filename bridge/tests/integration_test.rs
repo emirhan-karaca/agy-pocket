@@ -128,7 +128,10 @@ async fn websocket_acp_permission_flow_and_reconnect_replay() {
             latest_seq = latest_seq.max(s);
         }
         if v.pointer("/payload/id") == Some(&json!(1)) {
-            assert_eq!(v.pointer("/payload/result/protocolVersion"), Some(&json!(1)));
+            assert_eq!(
+                v.pointer("/payload/result/protocolVersion"),
+                Some(&json!(1))
+            );
             init_ok = true;
             break;
         }
@@ -191,7 +194,10 @@ async fn websocket_acp_permission_flow_and_reconnect_replay() {
             latest_seq = latest_seq.max(s);
         }
         if v.pointer("/payload/id") == Some(&json!(21)) {
-            let opts = v.pointer("/payload/result/configOptions").and_then(Value::as_array).unwrap();
+            let opts = v
+                .pointer("/payload/result/configOptions")
+                .and_then(Value::as_array)
+                .unwrap();
             let thought = opts.iter().find(|o| o["id"] == "thought_level").unwrap();
             assert_eq!(thought["currentValue"], "xhigh");
             config_updated = true;
@@ -253,22 +259,33 @@ async fn websocket_acp_permission_flow_and_reconnect_replay() {
             .unwrap();
         }
 
-        if payload.pointer("/params/update/sessionUpdate").and_then(Value::as_str)
+        if payload
+            .pointer("/params/update/sessionUpdate")
+            .and_then(Value::as_str)
             == Some("agent_message_chunk")
         {
-            if let Some(chunk) = payload.pointer("/params/update/content/text").and_then(Value::as_str) {
+            if let Some(chunk) = payload
+                .pointer("/params/update/content/text")
+                .and_then(Value::as_str)
+            {
                 collected_text.push_str(chunk);
             }
         }
 
         if payload.get("id") == Some(&json!(3)) {
-            assert_eq!(payload.pointer("/result/stopReason"), Some(&json!("end_turn")));
+            assert_eq!(
+                payload.pointer("/result/stopReason"),
+                Some(&json!("end_turn"))
+            );
             saw_completed_turn = true;
             break;
         }
     }
 
-    assert!(saw_permission, "Expected permission request during test prompt");
+    assert!(
+        saw_permission,
+        "Expected permission request during test prompt"
+    );
     assert!(saw_completed_turn, "Expected completed prompt turn");
     assert!(collected_text.contains("All 12 tests passed"));
 
@@ -337,7 +354,11 @@ async fn rest_workspace_files_and_git_diff_work_end_to_end() {
     };
 
     run_git(&["init", "-b", "main"]);
-    std::fs::write(repo_dir.join("main.rs"), "fn main() {\n    println!(\"v1\");\n}\n").unwrap();
+    std::fs::write(
+        repo_dir.join("main.rs"),
+        "fn main() {\n    println!(\"v1\");\n}\n",
+    )
+    .unwrap();
     run_git(&["add", "."]);
     run_git(&["commit", "-m", "initial"]);
 
@@ -362,10 +383,15 @@ async fn rest_workspace_files_and_git_diff_work_end_to_end() {
         .await
         .unwrap();
     let workspaces = ws_resp["workspaces"].as_array().unwrap();
-    assert!(workspaces.iter().any(|w| w["name"] == "demo-repo" && w["is_git"] == true));
+    assert!(workspaces
+        .iter()
+        .any(|w| w["name"] == "demo-repo" && w["is_git"] == true));
 
     let status_resp: Value = client
-        .get(format!("http://{}/api/git/status?workspace=demo-repo", host))
+        .get(format!(
+            "http://{}/api/git/status?workspace=demo-repo",
+            host
+        ))
         .header("Authorization", &auth)
         .send()
         .await
@@ -503,7 +529,8 @@ async fn turbo_local_permission_preset_persists_settings_and_auto_approves() {
     assert_eq!(cfg_resp.status(), 200);
 
     // Verify settings.json was written cleanly in tempdir (not host home!)
-    let saved: Value = serde_json::from_str(&std::fs::read_to_string(&settings_file).unwrap()).unwrap();
+    let saved: Value =
+        serde_json::from_str(&std::fs::read_to_string(&settings_file).unwrap()).unwrap();
     assert_eq!(saved["toolPermission"], "always-proceed");
     assert_eq!(saved["allowNonWorkspaceAccess"], true);
     assert!(saved["permissions"]["allow"].as_array().unwrap().len() >= 4);
@@ -549,12 +576,18 @@ async fn turbo_local_permission_preset_persists_settings_and_auto_approves() {
             saw_permission_prompt = true;
         }
         if payload.get("id") == Some(&json!(99)) {
-            assert_eq!(payload.pointer("/result/stopReason"), Some(&json!("end_turn")));
+            assert_eq!(
+                payload.pointer("/result/stopReason"),
+                Some(&json!("end_turn"))
+            );
             completed = true;
             break;
         }
     }
-    assert!(!saw_permission_prompt, "Turbo preset should not pause for permission prompt");
+    assert!(
+        !saw_permission_prompt,
+        "Turbo preset should not pause for permission prompt"
+    );
     assert!(completed);
 }
 
@@ -660,4 +693,3 @@ async fn raw_file_download_and_adb_endpoints_enforce_security_and_validation() {
         .unwrap();
     assert_eq!(unauth_shot.status(), 401);
 }
-
