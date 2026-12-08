@@ -241,7 +241,10 @@ mod tests {
         let pairs: std::collections::HashMap<_, _> = parsed.query_pairs().into_owned().collect();
         assert_eq!(pairs.get("host").map(String::as_str), Some("127.0.0.1"));
         assert_eq!(pairs.get("port").map(String::as_str), Some("18420"));
-        assert_eq!(pairs.get("token").map(String::as_str), Some(cfg.token.as_str()));
+        assert_eq!(
+            pairs.get("token").map(String::as_str),
+            Some(cfg.token.as_str())
+        );
         assert_eq!(pairs.get("name").map(String::as_str), Some("Pixel-AVF"));
 
         let qr = cfg.render_pairing_qr_ascii(None).unwrap();
