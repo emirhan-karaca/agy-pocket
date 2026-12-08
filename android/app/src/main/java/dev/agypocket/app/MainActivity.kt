@@ -299,6 +299,10 @@ private fun AgyPocketRoot(
                     onOpenHtmlInWebPreview = { title, html ->
                         repo.openLocalHtmlPreview(title, html)
                         navigateTo(AppDestination.WEB_PREVIEW)
+                    },
+                    onSendToAgent = { prompt ->
+                        navigateTo(AppDestination.CHAT)
+                        repo.sendPrompt(prompt)
                     }
                 )
 
