@@ -25,4 +25,4 @@ url = "2.5"
 [dev-dependencies]
 reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
 tempfile = "3.15"
-tokio-tungstenite = "0.26"
+tokio-tungstenite = "0.29"
