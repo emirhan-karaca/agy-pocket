@@ -33,17 +33,15 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
-import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
@@ -60,18 +58,24 @@ import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.Shield
-import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.VerifiedUser
+import androidx.compose.material.icons.rounded.AttachFile
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -83,21 +87,21 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import dev.agypocket.app.TerracottaSparkIcon
+import dev.agypocket.app.data.model.AttachedImage
 import dev.agypocket.app.data.model.ChatMessage
 import dev.agypocket.app.data.model.ConnectionStatus
 import dev.agypocket.app.data.model.DefaultAntigravityOptions
@@ -108,6 +112,9 @@ import dev.agypocket.app.data.model.SessionConfigOption
 import dev.agypocket.app.data.model.ToolCallItem
 import dev.agypocket.app.data.repository.AgentRepository
 import dev.agypocket.app.ui.components.MarkdownProse
+import dev.agypocket.app.ui.components.MetricChip
+import dev.agypocket.app.ui.components.QuickPromptGrid
+import dev.agypocket.app.ui.components.StatusPill
 import dev.agypocket.app.ui.theme.ClaudeBg
 import dev.agypocket.app.ui.theme.ClaudeBorder
 import dev.agypocket.app.ui.theme.ClaudeCodeBg
@@ -163,7 +170,7 @@ fun ChatScreen(
             ?: DefaultAntigravityOptions.defaultThinkingOption()
     }
 
-    var promptText by remember { mutableStateOf("") }
+    var promptText by rememberSaveable { mutableStateOf("") }
     var isListeningVoice by remember { mutableStateOf(false) }
     var voiceNotice by remember { mutableStateOf<String?>(null) }
     var micPermanentlyDenied by remember { mutableStateOf(false) }
@@ -416,7 +423,7 @@ fun ChatScreen(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 18.dp, vertical = 14.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
             if (messages.isEmpty()) {
@@ -500,306 +507,303 @@ fun ChatScreen(
             }
         }
 
-        // Pending Photo Picker attachments strip
-        AnimatedVisibility(visible = pendingAttachments.isNotEmpty()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                pendingAttachments.forEach { img ->
-                    Row(
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(ClaudeSurfaceRaised)
-                            .border(0.5.dp, ClaudeBorder, RoundedCornerShape(10.dp))
-                            .padding(start = 9.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Image,
-                            contentDescription = null,
-                            tint = ClaudeTerracotta,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = img.fileName.take(24),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = ClaudeInk,
-                            maxLines = 1
-                        )
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Eki kaldır",
-                            tint = ClaudeMuted,
-                            modifier = Modifier
-                                .size(16.dp)
-                                .clickable { repo.removePendingAttachment(img.localPath) }
-                        )
-                    }
-                }
-            }
-        }
-
-        // Claude Mobile floating composer — `navigationBars.union(ime)` guarantees ZERO double lift!
-        Box(
+        // Refreshed mobile composer — `navigationBars.union(ime)` guarantees zero double lift
+        Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime)),
+            tonalElevation = 3.dp,
+            shadowElevation = 8.dp,
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(26.dp))
-                    .background(ClaudeSurface)
-                    .border(0.75.dp, ClaudeBorder, RoundedCornerShape(26.dp))
-                    .padding(start = 18.dp, end = 10.dp, top = 14.dp, bottom = 10.dp)
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(end = 8.dp, bottom = 12.dp)
-                ) {
-                    if (promptText.isEmpty()) {
-                        Text(
-                            text = "Antigravity'ye yanıt ver...",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = ClaudeSubtle
-                        )
-                    }
-                    BasicTextField(
-                        value = promptText,
-                        onValueChange = { promptText = it },
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = ClaudeInk),
-                        cursorBrush = SolidColor(ClaudeTerracotta),
-                        maxLines = 5,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-
-                // Bottom composer controls: Thinking pill + Model pill | Voice Mic + Terracotta Send
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .weight(1f)
-                            .horizontalScroll(rememberScrollState()),
+                AnimatedVisibility(visible = pendingAttachments.isNotEmpty()) {
+                    LazyRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        val isDeepThinking = thinkingOption.currentValue.lowercase() in
-                            setOf("high", "xhigh", "max")
-
-                        // Thinking Level pill — ALWAYS clickable
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(if (isDeepThinking) ClaudeTerracottaSoft else ClaudeSurfaceRaised)
-                                .clickable { openSheetOptionId = thinkingOption.id }
-                                .padding(horizontal = 11.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Psychology,
-                                contentDescription = null,
-                                tint = if (isDeepThinking) ClaudeTerracotta else ClaudeMuted,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = thinkingOption.currentLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isDeepThinking) ClaudeTerracotta else ClaudeInk,
-                                maxLines = 1
-                            )
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = if (isDeepThinking) ClaudeTerracotta else ClaudeMuted,
-                                modifier = Modifier.size(14.dp)
+                        item(key = "attachment_count", contentType = "count") {
+                            MetricChip(
+                                text = "${pendingAttachments.size} görsel",
+                                color = ClaudeTerracotta,
+                                monospace = false
                             )
                         }
-
-                        // Local Permissions pill — ALWAYS clickable
-                        val permBg = when (permissionPreset) {
-                            LocalPermissionPreset.TURBO -> ClaudeTerracottaSoft
-                            LocalPermissionPreset.AUTO -> ToneSuccess.copy(alpha = 0.16f)
-                            else -> ClaudeSurfaceRaised
-                        }
-                        val permFg = when (permissionPreset) {
-                            LocalPermissionPreset.TURBO -> ClaudeTerracotta
-                            LocalPermissionPreset.AUTO -> ToneSuccess
-                            else -> ClaudeInk
-                        }
-                        val permIcon = when (permissionPreset) {
-                            LocalPermissionPreset.TURBO -> Icons.Default.Bolt
-                            LocalPermissionPreset.AUTO -> Icons.Default.VerifiedUser
-                            else -> Icons.Default.Shield
-                        }
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(permBg)
-                                .clickable { showPermissionsSheet = true }
-                                .padding(horizontal = 11.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(5.dp)
-                        ) {
-                            Icon(
-                                imageVector = permIcon,
-                                contentDescription = "Yerel izinler",
-                                tint = permFg,
-                                modifier = Modifier.size(15.dp)
-                            )
-                            Text(
-                                text = permissionPreset.shortLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = permFg,
-                                maxLines = 1
-                            )
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = permFg,
-                                modifier = Modifier.size(14.dp)
-                            )
-                        }
-
-                        // Model pill — ALWAYS clickable
-                        Row(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(ClaudeSurfaceRaised)
-                                .clickable { openSheetOptionId = modelOption.id }
-                                .padding(horizontal = 11.dp, vertical = 7.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = modelOption.currentLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                color = ClaudeInk,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Icon(
-                                imageVector = Icons.Default.KeyboardArrowDown,
-                                contentDescription = null,
-                                tint = ClaudeMuted,
-                                modifier = Modifier.size(14.dp)
+                        items(
+                            items = pendingAttachments,
+                            key = { it.localPath },
+                            contentType = { "attachment" }
+                        ) { attachment ->
+                            AttachmentChip(
+                                attachment = attachment,
+                                onRemove = { repo.removePendingAttachment(attachment.localPath) }
                             )
                         }
                     }
+                }
 
-                    Spacer(Modifier.width(8.dp))
+                // Compact quick controls: Thinking Level + Local Permissions + Model
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val isDeepThinking = thinkingOption.currentValue.lowercase() in
+                        setOf("high", "xhigh", "max")
 
                     Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (isDeepThinking) ClaudeTerracottaSoft else ClaudeSurfaceRaised)
+                            .clickable { openSheetOptionId = thinkingOption.id }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(0.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
-                        IconButton(
-                            onClick = {
-                                photoPickerLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            },
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AddPhotoAlternate,
-                                contentDescription = "Görsel ekle",
-                                tint = ClaudeMuted,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.Psychology,
+                            contentDescription = null,
+                            tint = if (isDeepThinking) ClaudeTerracotta else ClaudeMuted,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = thinkingOption.currentLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (isDeepThinking) ClaudeTerracotta else ClaudeInk,
+                            maxLines = 1
+                        )
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = if (isDeepThinking) ClaudeTerracotta else ClaudeMuted,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
 
-                        IconButton(
-                            onClick = {
-                                if (isListeningVoice) {
-                                    voiceHelper.stopListening()
+                    val permBg = when (permissionPreset) {
+                        LocalPermissionPreset.TURBO -> ClaudeTerracottaSoft
+                        LocalPermissionPreset.AUTO -> ToneSuccess.copy(alpha = 0.16f)
+                        else -> ClaudeSurfaceRaised
+                    }
+                    val permFg = when (permissionPreset) {
+                        LocalPermissionPreset.TURBO -> ClaudeTerracotta
+                        LocalPermissionPreset.AUTO -> ToneSuccess
+                        else -> ClaudeInk
+                    }
+                    val permIcon = when (permissionPreset) {
+                        LocalPermissionPreset.TURBO -> Icons.Default.Bolt
+                        LocalPermissionPreset.AUTO -> Icons.Default.VerifiedUser
+                        else -> Icons.Default.Shield
+                    }
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(permBg)
+                            .clickable { showPermissionsSheet = true }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Icon(
+                            imageVector = permIcon,
+                            contentDescription = "Yerel izinler",
+                            tint = permFg,
+                            modifier = Modifier.size(15.dp)
+                        )
+                        Text(
+                            text = permissionPreset.shortLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = permFg,
+                            maxLines = 1
+                        )
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = permFg,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(ClaudeSurfaceRaised)
+                            .clickable { openSheetOptionId = modelOption.id }
+                            .padding(horizontal = 10.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = modelOption.currentLabel,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ClaudeInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowDown,
+                            contentDescription = null,
+                            tint = ClaudeMuted,
+                            modifier = Modifier.size(14.dp)
+                        )
+                    }
+                }
+
+                // Primary single-row composer: Attach | Growing Text Field (1..6 lines) | Voice | Send/Stop
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            photoPickerLauncher.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.AttachFile,
+                            contentDescription = "Dosya veya görsel ekle",
+                            tint = ClaudeMuted
+                        )
+                    }
+
+                    OutlinedTextField(
+                        value = promptText,
+                        onValueChange = { promptText = it },
+                        modifier = Modifier.weight(1f),
+                        minLines = 1,
+                        maxLines = 6,
+                        placeholder = {
+                            Text(
+                                text = "Ajana bir görev ver…",
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = ClaudeSubtle
+                            )
+                        },
+                        textStyle = MaterialTheme.typography.bodyLarge.copy(color = ClaudeInk),
+                        shape = RoundedCornerShape(18.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = ClaudeBg,
+                            unfocusedContainerColor = ClaudeBg,
+                            focusedBorderColor = ClaudeTerracotta,
+                            unfocusedBorderColor = ClaudeBorder,
+                            cursorColor = ClaudeTerracotta
+                        )
+                    )
+
+                    IconButton(
+                        onClick = {
+                            if (isListeningVoice) {
+                                voiceHelper.stopListening()
+                            } else {
+                                val granted = ContextCompat.checkSelfPermission(
+                                    context,
+                                    Manifest.permission.RECORD_AUDIO
+                                ) == PackageManager.PERMISSION_GRANTED
+                                if (granted) {
+                                    voiceNotice = null
+                                    micPermanentlyDenied = false
+                                    voiceHelper.startListening()
                                 } else {
-                                    val granted = ContextCompat.checkSelfPermission(
-                                        context,
-                                        Manifest.permission.RECORD_AUDIO
-                                    ) == PackageManager.PERMISSION_GRANTED
-                                    if (granted) {
-                                        voiceNotice = null
-                                        micPermanentlyDenied = false
-                                        voiceHelper.startListening()
-                                    } else {
-                                        audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
-                                    }
+                                    audioPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
                                 }
-                            },
-                            modifier = Modifier.size(44.dp)
-                        ) {
-                            Icon(
-                                imageVector = if (isListeningVoice) Icons.Default.MicOff else Icons.Default.Mic,
-                                contentDescription = "Sesli giriş",
-                                tint = if (isListeningVoice) ClaudeTerracotta else ClaudeMuted,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
+                            }
+                        },
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (isListeningVoice) Icons.Default.MicOff else Icons.Default.Mic,
+                            contentDescription = "Sesli giriş",
+                            tint = if (isListeningVoice) ClaudeTerracotta else ClaudeMuted
+                        )
+                    }
 
-                        if (isTurnActive) {
-                            IconButton(
-                                onClick = { repo.cancelActiveTurn() },
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .background(ClaudeInk),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Stop,
-                                        contentDescription = "Durdur",
-                                        tint = ClaudeBg,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                    val canSend = (promptText.isNotBlank() || pendingAttachments.isNotEmpty()) &&
+                        connectionStatus == ConnectionStatus.CONNECTED
+
+                    FilledIconButton(
+                        onClick = {
+                            if (isTurnActive) {
+                                repo.cancelActiveTurn()
+                            } else if (canSend) {
+                                val toSend = promptText.trim()
+                                promptText = ""
+                                repo.sendPrompt(toSend)
                             }
-                        } else {
-                            val canSend = (promptText.isNotBlank() || pendingAttachments.isNotEmpty()) &&
-                                connectionStatus == ConnectionStatus.CONNECTED
-                            IconButton(
-                                onClick = {
-                                    val toSend = promptText
-                                    promptText = ""
-                                    repo.sendPrompt(toSend)
-                                },
-                                enabled = canSend,
-                                modifier = Modifier.size(48.dp)
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(36.dp)
-                                        .clip(CircleShape)
-                                        .background(if (canSend) ClaudeTerracotta else ClaudeSurfaceRaised),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ArrowUpward,
-                                        contentDescription = "Gönder",
-                                        tint = if (canSend) Color.White else ClaudeSubtle,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
+                        },
+                        enabled = isTurnActive || canSend,
+                        modifier = Modifier.size(48.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = if (isTurnActive) ClaudeInk else ClaudeTerracotta,
+                            contentColor = if (isTurnActive) ClaudeBg else Color.White,
+                            disabledContainerColor = ClaudeSurfaceRaised,
+                            disabledContentColor = ClaudeSubtle
+                        )
+                    ) {
+                        Icon(
+                            imageVector = if (isTurnActive) {
+                                Icons.Rounded.Stop
+                            } else {
+                                Icons.AutoMirrored.Rounded.Send
+                            },
+                            contentDescription = if (isTurnActive) {
+                                "Görevi durdur"
+                            } else {
+                                "Gönder"
                             }
-                        }
+                        )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun AttachmentChip(
+    attachment: AttachedImage,
+    onRemove: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .clip(RoundedCornerShape(8.dp))
+            .background(ClaudeSurfaceRaised)
+            .border(0.5.dp, ClaudeBorder, RoundedCornerShape(8.dp))
+            .padding(start = 8.dp, end = 6.dp, top = 5.dp, bottom = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Default.Image,
+            contentDescription = null,
+            tint = ClaudeTerracotta,
+            modifier = Modifier.size(15.dp)
+        )
+        Text(
+            text = attachment.fileName.take(22),
+            style = MaterialTheme.typography.bodySmall,
+            color = ClaudeInk,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = "Eki kaldır",
+            tint = ClaudeMuted,
+            modifier = Modifier
+                .size(16.dp)
+                .clickable(onClick = onRemove)
+        )
     }
 }
 
@@ -1019,85 +1023,45 @@ private fun ClaudeEmptyGreeting(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(top = 64.dp, bottom = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+            .padding(top = 44.dp, bottom = 16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TerracottaSparkIcon(modifier = Modifier.size(40.dp))
 
+        Spacer(Modifier.height(16.dp))
+
         Text(
-            text = "Bugün ne üzerinde\nçalışalım?",
-            style = MaterialTheme.typography.headlineSmall,
+            text = "Bugün ne geliştirelim?",
+            style = MaterialTheme.typography.headlineMedium,
             textAlign = TextAlign.Center
         )
 
-        if (!workspaceName.isNullOrBlank() || connectionStatus != ConnectionStatus.CONNECTED) {
-            val statusColor = if (connectionStatus == ConnectionStatus.CONNECTED) ToneSuccess else ToneWarning
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(999.dp))
-                    .background(ClaudeSurface)
-                    .clickable(enabled = connectionStatus != ConnectionStatus.CONNECTED) { onReconnect() }
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .clip(CircleShape)
-                        .background(statusColor)
-                )
-                Text(
-                    text = if (connectionStatus == ConnectionStatus.CONNECTED) {
-                        workspaceName ?: "Bağlı"
-                    } else {
-                        "Köprüye bağlanıyor (dokunarak yenile)"
-                    },
-                    style = MaterialTheme.typography.bodySmall,
-                    color = ClaudeMuted
-                )
-            }
-        }
+        Spacer(Modifier.height(8.dp))
 
-        Spacer(Modifier.height(10.dp))
+        Text(
+            text = "Bir görev seç veya aşağıdan kendi isteğini yaz.",
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center
+        )
 
-        if (connectionStatus == ConnectionStatus.CONNECTED) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                listOf(
-                    "Projedeki son değişiklikleri özetle",
-                    "Testleri çalıştır ve hataları incele",
-                    "Kod yapısını analiz edip öneriler ver"
-                ).forEach { prompt ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(ClaudeSurface)
-                            .clickable { onQuickPrompt(prompt) }
-                            .padding(horizontal = 15.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text(
-                            text = prompt,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = ClaudeInk,
-                            modifier = Modifier.weight(1f)
-                        )
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = ClaudeSubtle,
-                            modifier = Modifier.size(18.dp)
-                        )
-                    }
-                }
-            }
-        }
+        Spacer(Modifier.height(16.dp))
+
+        StatusPill(
+            status = connectionStatus,
+            labelOverride = if (connectionStatus == ConnectionStatus.CONNECTED) {
+                workspaceName?.takeIf { it.isNotBlank() } ?: "Bağlı"
+            } else {
+                null
+            },
+            onClick = if (connectionStatus != ConnectionStatus.CONNECTED) onReconnect else null
+        )
+
+        Spacer(Modifier.height(24.dp))
+
+        QuickPromptGrid(
+            onPromptSelected = onQuickPrompt
+        )
     }
 }
 
